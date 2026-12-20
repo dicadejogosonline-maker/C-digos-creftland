@@ -17,6 +17,7 @@ button,.b{background:#E5141B;color:#fff;border:0;border-radius:10px;min-height:4
 <div class="c" id="login"><h2>Entrar</h2><label>E-mail</label><input id="le" type="email" autocomplete="username"><label>Senha</label><input id="ls" type="password" autocomplete="current-password"><button id="lok">Entrar</button></div>
 <div id="main" hidden style="display:flex;flex-direction:column;gap:14px">
  <div class="c"><h2>Links das etapas</h2><label>Link do canal do YouTube</label><input id="yt" placeholder="https://youtube.com/@seucanal"><label>Link de convite do Discord</label><input id="dc" placeholder="https://discord.gg/..."><button id="lsv">Salvar links</button></div>
+ <div class="c"><h2>Novidades</h2><label>Tipo</label><select id="nt"><option>Novidade</option><option>Novo código</option><option>Atualização</option><option>Aviso</option></select><label>Título</label><input id="ntt"><label>Texto</label><textarea id="ntx" rows="3"></textarea><button id="npub">Publicar novidade</button><div id="nlist" style="display:flex;flex-direction:column;gap:10px;margin-top:6px"></div></div>
  <div class="c" id="formbox" hidden><h2 id="ft">Novo item</h2>
   <div class="r" style="justify-content:flex-start;gap:14px"><img class="ic" id="pv" alt=""><label class="b g">Escolher ícone<input type="file" id="af" accept="image/*" hidden></label></div>
   <label>Nome</label><input id="an"><label>Descrição</label><textarea id="ad" rows="3"></textarea><label>Código da Craftland</label><input id="ac"><label>Link do tutorial deste item</label><input id="at"><label>Status</label><select id="ast"><option value="disponivel">Disponível</option><option value="breve">Em breve</option></select>
@@ -40,10 +41,16 @@ async function load(){const q=await fs.getDocs(fs.query(fs.collection(db,"itens"
  $("#cnt").textContent="("+items.length+")";
  $("#list").innerHTML=items.map(o=>`<div class="r"><div class="r" style="justify-content:flex-start;min-width:0">${o.imagem?`<img class="ic" src="${esc(o.imagem)}" alt="">`:'<div class="ic"></div>'}<span>${esc(o.nome)}</span></div><div class="r"><button class="g" data-e="${esc(o.id)}">Editar</button><button class="g" data-d="${esc(o.id)}">Excluir</button></div></div>`).join("")||"Nenhum item ainda."}
 async function loadLinks(){try{const c=await fs.getDoc(fs.doc(db,"config","links"));if(c.exists()){$("#yt").value=c.data().canalUrl||"";$("#dc").value=c.data().discordUrl||""}}catch(e){}}
-au.onAuthStateChanged(auth,async u=>{const ok=!!(u&&u.email);$("#login").hidden=ok;$("#main").hidden=!ok;if(ok){say();try{await load();await loadLinks()}catch(e){perm()}}});
+au.onAuthStateChanged(auth,async u=>{const ok=!!(u&&u.email);$("#login").hidden=ok;$("#main").hidden=!ok;if(ok){say();try{await load();await loadLinks();await loadNov()}catch(e){perm()}}});
 $("#lok").onclick=async()=>{try{await au.signInWithEmailAndPassword(auth,$("#le").value.trim(),$("#ls").value);say()}catch(e){say("E-mail ou senha incorretos.")}};
 $("#sair").onclick=()=>au.signOut(auth);
 $("#lsv").onclick=async()=>{try{await fs.setDoc(fs.doc(db,"config","links"),{canalUrl:$("#yt").value.trim(),discordUrl:$("#dc").value.trim()});say("Links salvos!")}catch(e){perm()}};
+let nov=[];
+async function loadNov(){try{const c=await fs.getDoc(fs.doc(db,"config","novidades"));nov=c.exists()?(c.data().lista||[]):[]}catch(e){nov=[]}drawNov()}
+const drawNov=()=>{$("#nlist").innerHTML=nov.map((n,i)=>`<div class="r"><span style="min-width:0">${esc(n.titulo||n.texto)}<br><span style="color:#B3B3BD;font-size:13px">${esc(n.tipo)} · ${esc(n.data)}</span></span><button class="g" data-n="${i}">Excluir</button></div>`).join("")||"Nenhuma novidade ainda."};
+const saveNov=async()=>{await fs.setDoc(fs.doc(db,"config","novidades"),{lista:nov});drawNov()};
+$("#npub").onclick=async()=>{const titulo=$("#ntt").value.trim(),texto=$("#ntx").value.trim();if(!titulo&&!texto)return;nov.unshift({tipo:$("#nt").value,titulo,texto,data:new Date().toLocaleDateString("pt-BR")});try{await saveNov();$("#ntt").value="";$("#ntx").value="";say("Novidade publicada!")}catch(e){nov.shift();perm()}};
+$("#nlist").onclick=async e=>{const b=e.target.closest("button");if(!b||!confirm("Excluir esta novidade?"))return;const i=+b.dataset.n,[x]=nov.splice(i,1);try{await saveNov()}catch(err){nov.splice(i,0,x);perm()}};
 function form(o){ed=o?o.id:null;o=o||{};img=o.imagem||"";$("#ft").textContent=ed?"Editar item":"Novo item";
  $("#an").value=o.nome||"";$("#ad").value=o.descricao||"";$("#ac").value=o.codigo||"";$("#at").value=o.tutorial||"";
  $("#ast").value=o.status&&norm(o.status)!=="disponivel"?"breve":"disponivel";pv();$("#formbox").hidden=false;scrollTo(0,0)}
