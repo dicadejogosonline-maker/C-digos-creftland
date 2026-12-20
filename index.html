@@ -60,6 +60,26 @@ textarea.fld{padding:12px 14px;min-height:80px;resize:vertical}
 .sw.on{box-shadow:0 0 0 3px #15151A,0 0 0 5px #F2F4FA}
 .row{display:flex;align-items:center;background:#0A0A0D;border:1px solid #33333D;border-radius:14px;padding:0 16px;min-height:56px;width:100%;font-size:16px;font-weight:500;text-align:left}
 .cm{display:flex;gap:12px}
+#adm{position:fixed;inset:0;z-index:60;background:#0A0A0D;overflow:auto;padding:20px}
+#adm .w{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
+#adm .c{background:#15151A;border:1px solid #33333D;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#adm .t{font-size:19px;font-weight:700}
+#adm input,#adm textarea,#adm select{background:#0A0A0D;color:#F2F4FA;border:1px solid #33333D;border-radius:10px;padding:12px;font-size:16px;width:100%;font-family:inherit}
+#adm label{color:#B3B3BD;font-size:14px}
+#adm button,#adm .b{background:#E5141B;color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 16px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#adm .g{background:#33333D}
+#adm .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#adm [hidden]{display:none!important}
+#adm .w2{display:flex;flex-direction:column;gap:14px}
+#adm .tabs{display:flex;gap:4px;background:#15151A;border:1px solid #33333D;border-radius:999px;padding:4px}
+#adm .tabs button{flex:1;background:transparent;color:#B3B3BD;border-radius:999px;min-height:40px;font-size:14px}
+#adm .tabs button.on{background:#E5141B;color:#fff}
+#adm .lr{display:flex;align-items:center;gap:12px;background:#15151A;border:1px solid #33333D;border-radius:14px;padding:10px 12px}
+#adm .lr .ic2{width:44px;height:44px}
+#adm .ib{min-height:40px;width:40px;padding:0;font-size:18px;background:transparent}
+#adm .chip{display:inline-block;margin-top:3px;font-size:12px;border-radius:999px;padding:2px 10px}
+#adm .vd{background:rgba(99,153,34,.18);color:#97C459}#adm .am{background:rgba(239,159,39,.18);color:#FAC775}
+#adm .ic2{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#0A0A0D;border:2px solid #33333D;flex:none}
 .cbar{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px 16px;background:#1B1B21;border-top:1px solid #33333D}
 .cin{flex:1;min-width:0;background:#0A0A0D;border:1px solid #33333D;border-radius:20px;padding:10px 14px;font-size:16px;line-height:1.3;resize:none;max-height:110px;color:#F2F4FA;font-family:inherit}
 .csend{background:#E5141B;color:#fff;border:0;border-radius:50%;width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center}
@@ -99,6 +119,7 @@ const CFG={
   canal:"Shazam Studio",
   canalUrl:"https://youtube.com/@seucanal",     // link do seu canal (inscrição)
   discordUrl:"https://discord.gg/seuconvite",    // convite do seu Discord
+  ytKey:"AIzaSyCxKaHBJ7NoPIGtTVmR7y64e3HVRNV0cy0",    // cole entre as aspas a chave da API do YouTube (começa com AIza)
   planilhaId:"",   // código da sua planilha (a planilha precisa estar com acesso para quem tem o link)
   aviso:null,                                    // opcional: aviso que sobe uma vez, ex.: {titulo:"Bem-vindo!",texto:"Veja os tutoriais no canal."}
   tutorialUrl:"",                               // link do seu vídeo ensinando a usar o código (aparece na ajuda). Vazio = não aparece
@@ -258,19 +279,31 @@ function openProfile(first){
 $("#bset").onclick=()=>openProfile(false);
 
 /* ---------- Item ---------- */
+let curItem="";const ytC={};
+const vid=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:""};
+const temMeta=o=>(+o.metaLikes>0||+o.metaCom>0)&&!!vid(o.tutorial)&&!!CFG.ytKey;
+const ytFresco=o=>{const c=ytC[vid(o.tutorial)];return c&&Date.now()-c.t<3e5?c:null};
+async function ytStats(o){const v=vid(o.tutorial),c=ytFresco(o);if(c)return c;
+ try{const r=await fetch(`https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${v}&key=${encodeURIComponent(CFG.ytKey)}`);const j=await r.json();const t=j.items&&j.items[0]&&j.items[0].statistics;if(!t)throw 0;return ytC[v]={t:Date.now(),likes:+t.likeCount||0,com:+t.commentCount||0}}catch(e){return ytC[v]={t:Date.now(),erro:true}}}
+const metaOk=(o,S)=>!S||S.erro?true:(!(+o.metaLikes>0)||S.likes>=+o.metaLikes)&&(!(+o.metaCom>0)||S.com>=+o.metaCom);
+const barra=(l,a,b)=>`<div><div style="display:flex;justify-content:space-between;font-size:14px"><span>${l}</span><span style="color:${a>=b?"#97C459":"#E8ECF4"};font-weight:700">${a>=b?"✓ ":""}${a} de ${b}</span></div><div style="height:8px;border-radius:4px;background:#15151A;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.round(a/b*100))}%;background:#E5141B"></div></div></div>`;
 function openItem(id){
   const o=items.find(x=>x.id===id);if(!o||off(o))return;
-  const st=passos[id]||{};const done=st.c&&st.d;
+  curItem=id;const st=passos[id]||{};
+  const mt=temMeta(o),S=mt?ytFresco(o):null;
+  const done=st.c&&st.d&&(!mt||(S&&metaOk(o,S)));
+  const metaHtml=!mt?"":`<div style="background:#0A0A0D;border:1px solid #33333D;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-weight:500">Meta do vídeo: ajude a liberar!</div>${S?(S.erro?'<div class="muted small">Não foi possível ver a meta agora.</div>':(+o.metaLikes>0?barra("Curtidas no vídeo",S.likes,+o.metaLikes):"")+(+o.metaCom>0?barra("Comentários no vídeo",S.com,+o.metaCom):"")):'<div class="muted small">Verificando o vídeo…</div>'}<div class="muted small" style="line-height:1.4">Curta e comente no vídeo acima. O número atualiza a cada poucos minutos.</div></div>`;
   if(done&&!usados.includes(id)){usados.push(id);ls.set("usados",usados);renderGrid()}
   const step=(k,txt,url)=>`<a class="go ${st[k]?"ok":""}" href="${esc(url)}" target="_blank" rel="noopener" data-k="${k}"><span class="dot">${st[k]?"✓":""}</span><span style="flex:1;font-weight:500">${txt}</span><span style="color:${st[k]?"#E8ECF4":"#FF5C5C"};font-weight:700;font-size:14px">${st[k]?"Feito":"Abrir ›"}</span></a>`;
   open(`<div style="display:flex;gap:16px;align-items:center"><div class="ic" style="width:64px;height:64px;box-shadow:0 0 0 4px #15151A,0 0 0 6px #E5141B">${o.imagem?`<img src="${esc(o.imagem)}" alt="">`:"<i style='width:28px;height:28px'></i>"}</div><div><div class="h" style="font-size:24px">${esc(o.nome)}</div><div class="muted" style="line-height:1.4;margin-top:4px">${esc(o.descricao)}</div></div></div>
   ${o.tutorial?`<a class="tut" href="${esc(o.tutorial)}" target="_blank" rel="noopener"><div class="play">▶</div><div><div class="h" style="font-size:17px">Tutorial deste item</div><div class="muted" style="font-size:14px">Assistir no YouTube</div></div></a>`:""}
   ${done?`<div style="color:#E8ECF4;font-weight:500;text-align:center">Passos concluídos. Código liberado!</div>${o.codigo?`<div class="code">${esc(o.codigo)}</div><button class="btn" id="cp">Copiar código</button>`:`<div class="muted" style="text-align:center">O código deste item ainda não está disponível.</div>`}<div class="small" style="text-align:center">Salvo neste aparelho. Esse código já foi usado por você.</div>`
-  :`<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h" style="font-size:18px">Libere o código</div><div class="muted small">${(st.c?1:0)+(st.d?1:0)} de 2 passos</div></div>${step("c","Inscrever-se no canal",CFG.canalUrl)}${step("d","Entrar no Discord",CFG.discordUrl)}<div class="muted small" style="line-height:1.4">🔒 O código aparece aqui sozinho quando os 2 passos estiverem feitos.</div>`}
+  :`<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h" style="font-size:18px">Libere o código</div><div class="muted small">${(st.c?1:0)+(st.d?1:0)} de 2 passos</div></div>${step("c","Inscrever-se no canal",CFG.canalUrl)}${step("d","Entrar no Discord",CFG.discordUrl)}${metaHtml}<div class="muted small" style="line-height:1.4">🔒 O código aparece aqui sozinho quando ${mt?"os passos e a meta do vídeo estiverem feitos":"os 2 passos estiverem feitos"}.</div>`}
   <div id="soc"></div>`);
   document.querySelectorAll("[data-k]").forEach(a=>a.onclick=()=>{passos[id]={...passos[id],[a.dataset.k]:true};ls.set("passos",passos);setTimeout(()=>openItem(id),600)});
   const cp=$("#cp");if(cp)cp.onclick=()=>{navigator.clipboard.writeText(o.codigo).then(()=>{cp.textContent="Copiado!"},()=>{cp.textContent="Selecione e copie o código acima"})};
   social(id);
+  if(mt&&!S)ytStats(o).then(()=>{if(curItem===id&&!$("#m").hidden)openItem(id)});
 }
 
 /* ---------- Curtidas e comentários ---------- */
@@ -388,12 +421,65 @@ const openNov=()=>{open(`<div class="h" style="font-size:24px;text-align:center"
 $("#p").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)openItem(b.dataset.i)});
 $("#bnov").onclick=openNov;
 
+/* ---------- Painel dentro do site (só abre para o admin logado pelo painel-shazam.html) ---------- */
+const ADM="janddersonjanddersonde@gmail.com";
+const eAdm=()=>!!(fa&&fa.auth.currentUser&&(fa.auth.currentUser.email||"").toLowerCase()===ADM);
+let aimg="",aed=null;
+const asay=t=>{$("#amsg").textContent=t||""};
+const aperm=()=>asay("Sem permissão. Entre de novo pelo painel-shazam.html.");
+const ACOR=["#534AB7","#0F6E56","#993C1D","#185FA5","#993556","#854F0B"];
+function admLista(){const q=norm($("#abusca")?$("#abusca").value:"");const L=items.filter(o=>!q||norm(o.nome||"").includes(q));$("#acnt").textContent=items.length+" itens";
+ $("#alist").innerHTML=L.map(o=>{const off=o.status&&norm(o.status)!=="disponivel";const cor=ACOR[(o.nome||"?").charCodeAt(0)%ACOR.length];
+  return `<div class="lr">${o.imagem?`<img class="ic2" src="${esc(o.imagem)}" alt="">`:`<div class="ic2" style="background:${cor};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:0">${esc((o.nome||"?")[0].toUpperCase())}</div>`}<div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(o.nome)}</div><span class="chip ${off?"am":"vd"}">${off?"Em breve":"Disponível"}</span></div><button class="ib" data-e="${esc(o.id)}" aria-label="Editar">✏️</button><button class="ib" data-d="${esc(o.id)}" aria-label="Excluir">🗑️</button></div>`}).join("")||"Nenhum item encontrado."}
+function admNov(){$("#nlist").innerHTML=novs.map((n,i)=>`<div class="r"><span style="min-width:0">${esc(n.titulo||n.texto)}<br><span style="color:#B3B3BD;font-size:13px">${esc(n.tipo)} · ${esc(n.data)}</span></span><button class="g" data-n="${i}">Excluir</button></div>`).join("")||"Nenhuma novidade ainda."}
+async function recarrega(){const q=await fb.getDocs(fb.query(fb.collection(db,"itens"),fb.orderBy("ordem")));items=q.docs.map(d=>({...d.data(),id:d.id}));renderGrid();admLista()}
+const saveNov=async()=>{await fb.setDoc(fb.doc(db,"config","novidades"),{lista:novs});updNov();admNov()};
+function abreAdm(){
+  if(!eAdm())return;
+  let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";document.body.appendChild(el)}
+  el.hidden=false;
+  el.innerHTML=`<div class="w"><div class="r"><span class="t" style="font-size:24px">Painel</span><button class="g" id="afecha" style="border-radius:999px">✕ Fechar</button></div><div id="amsg" style="color:#FF8A8A;font-size:14px"></div>
+  <div class="tabs"><button class="on" data-tab="itens">Itens</button><button data-tab="nov">Novidades</button><button data-tab="links">Links</button></div>
+  <div class="w2" data-tab="itens"><div class="r" style="gap:10px"><button id="anew" style="flex:1">+ Novo item</button><label class="b g" style="flex:none">Importar CSV<input type="file" id="acsv" accept=".csv,text/csv" hidden></label></div>
+   <div class="c" id="formbox" hidden><span class="t" id="ft">Novo item</span>
+    <div class="r" style="justify-content:flex-start;gap:14px"><img class="ic2" id="pv" alt=""><label class="b g">Escolher ícone<input type="file" id="af" accept="image/*" hidden></label></div>
+    <label>Nome</label><input id="an"><label>Descrição</label><textarea id="ad" rows="3"></textarea><label>Código da Craftland</label><input id="ac"><label>Link do vídeo (tutorial e meta)</label><input id="at"><label>Meta de curtidas do vídeo (0 = sem meta)</label><input id="aml" type="number" min="0" inputmode="numeric"><label>Meta de comentários do vídeo (0 = sem meta)</label><input id="amc" type="number" min="0" inputmode="numeric"><label>Status</label><select id="ast"><option value="disponivel">Disponível</option><option value="breve">Em breve</option></select>
+    <button id="asv">Salvar item</button><button class="g" id="acx">Cancelar</button></div>
+   <input id="abusca" placeholder="Buscar item…"><div id="acnt" style="color:#B3B3BD;font-size:13px"></div><div id="alist" style="display:flex;flex-direction:column;gap:8px"></div></div>
+  <div class="w2" data-tab="nov" hidden><div class="c"><span class="t">Nova novidade</span><label>Tipo</label><select id="nt"><option>Novidade</option><option>Novo código</option><option>Atualização</option><option>Aviso</option></select><label>Título</label><input id="ntt"><label>Texto</label><textarea id="ntx" rows="3"></textarea><button id="npub">Publicar novidade</button></div><div id="nlist" style="display:flex;flex-direction:column;gap:10px"></div></div>
+  <div class="w2" data-tab="links" hidden><div class="c"><span class="t">Links das etapas</span><label>Link do canal do YouTube</label><input id="yt"><label>Link de convite do Discord</label><input id="dc"><label>Chave da API do YouTube (para as metas)</label><input id="ytk"><button id="lsv">Salvar links</button></div><button class="g" id="asair">Sair deste aparelho</button></div></div>`;
+  el.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));el.querySelectorAll(".w2").forEach(x=>x.hidden=x.dataset.tab!==b.dataset.tab)});
+  $("#abusca").oninput=admLista;
+  $("#yt").value=CFG.canalUrl||"";$("#dc").value=CFG.discordUrl||"";$("#ytk").value=CFG.ytKey||"";
+  admLista();admNov();
+  $("#afecha").onclick=()=>{el.hidden=true};
+  $("#asair").onclick=async()=>{await fa.au.signOut(fa.auth);location.reload()};
+  $("#lsv").onclick=async()=>{try{const d={canalUrl:$("#yt").value.trim(),discordUrl:$("#dc").value.trim(),ytKey:$("#ytk").value.trim()};await fb.setDoc(fb.doc(db,"config","links"),d);CFG.canalUrl=d.canalUrl;CFG.discordUrl=d.discordUrl;CFG.ytKey=d.ytKey;asay("Links salvos!")}catch(e){aperm()}};
+  $("#npub").onclick=async()=>{const titulo=$("#ntt").value.trim(),texto=$("#ntx").value.trim();if(!titulo&&!texto)return;novs.unshift({tipo:$("#nt").value,titulo,texto,data:new Date().toLocaleDateString("pt-BR")});try{await saveNov();$("#ntt").value="";$("#ntx").value="";asay("Novidade publicada!")}catch(e){novs.shift();aperm()}};
+  $("#nlist").onclick=async e=>{const b=e.target.closest("button");if(!b||!confirm("Excluir esta novidade?"))return;const i=+b.dataset.n,[x]=novs.splice(i,1);try{await saveNov()}catch(err){novs.splice(i,0,x);aperm()}};
+  const pv=()=>{$("#pv").src=aimg||"data:image/gif;base64,R0lGODlhAQABAAAAACw="};
+  const form=o=>{aed=o?o.id:null;o=o||{};aimg=o.imagem||"";$("#ft").textContent=aed?"Editar item":"Novo item";$("#an").value=o.nome||"";$("#ad").value=o.descricao||"";$("#ac").value=o.codigo||"";$("#at").value=o.tutorial||"";$("#aml").value=o.metaLikes||0;$("#amc").value=o.metaCom||0;$("#ast").value=o.status&&norm(o.status)!=="disponivel"?"breve":"disponivel";pv();$("#formbox").hidden=false;el.scrollTo(0,0)};
+  $("#anew").onclick=()=>form();$("#acx").onclick=()=>{$("#formbox").hidden=true};
+  $("#af").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.fillStyle="#15151A";x.fillRect(0,0,160,160);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);aimg=c.toDataURL("image/jpeg",.8);pv()};im.src=URL.createObjectURL(f)};
+  $("#asv").onclick=async()=>{const d={nome:$("#an").value.trim(),descricao:$("#ad").value.trim(),codigo:$("#ac").value.trim(),tutorial:$("#at").value.trim(),metaLikes:Math.max(0,parseInt($("#aml").value)||0),metaCom:Math.max(0,parseInt($("#amc").value)||0),status:$("#ast").value,imagem:aimg};
+   if(!d.nome){$("#an").focus();return}
+   try{if(aed)await fb.updateDoc(fb.doc(db,"itens",aed),d);else await fb.addDoc(fb.collection(db,"itens"),{...d,ordem:Date.now()});$("#formbox").hidden=true;asay("Salvo!");await recarrega()}catch(e){aperm()}};
+  $("#alist").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+   if(b.dataset.e)form(items.find(x=>x.id===b.dataset.e));
+   if(b.dataset.d&&confirm("Excluir este item?")){try{await fb.deleteDoc(fb.doc(db,"itens",b.dataset.d));await recarrega()}catch(err){aperm()}}};
+  $("#acsv").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+   try{const rows=parseCsv((await f.text()).replace(/[\u200b\ufeff]/g,"")).filter(r=>r.some(c=>c.trim()));const H=rows.shift().map(norm),g=(r,k)=>(r[H.indexOf(k)]||"").trim();
+    const ja=new Set(items.map(o=>norm(o.nome||"")));const b=fb.writeBatch(db);let n=0;
+    rows.forEach((r,i)=>{const nome=g(r,"nome");if(!nome||ja.has(norm(nome)))return;b.set(fb.doc(fb.collection(db,"itens")),{nome,descricao:g(r,"descricao"),codigo:g(r,"codigo"),imagem:g(r,"imagem")||g(r,"url"),tutorial:g(r,"tutorial")||g(r,"video_url"),status:norm(g(r,"status")||"disponivel"),ordem:Date.now()+i});n++});
+    if(n)await b.commit();await recarrega();asay(n+" item(ns) importado(s).")}catch(err){aperm()}e.target.value=""};
+}
+
 /* ---------- Início ---------- */
 let erroPlan="",novs=[],aviso=null;
 const dados=(async()=>{
   await initFb();
   try{const q=await fb.getDocs(fb.query(fb.collection(db,"itens"),fb.orderBy("ordem")));items=q.docs.map(d=>({...d.data(),id:d.id}))}catch(e){items=[];erroPlan=e.message||String(e)}
-  try{const c=await fb.getDoc(fb.doc(db,"config","links"));if(c.exists()){const d=c.data();if(d.canalUrl)CFG.canalUrl=d.canalUrl;if(d.discordUrl)CFG.discordUrl=d.discordUrl}}catch(e){}
+  try{const c=await fb.getDoc(fb.doc(db,"config","links"));if(c.exists()){const d=c.data();if(d.canalUrl)CFG.canalUrl=d.canalUrl;if(d.discordUrl)CFG.discordUrl=d.discordUrl;if(d.ytKey)CFG.ytKey=d.ytKey}}catch(e){}
   try{const nv=await fb.getDoc(fb.doc(db,"config","novidades"));novs=nv.exists()?(nv.data().lista||[]):[]}catch(e){novs=[]}
   try{aviso=await loadAviso()}catch(e){aviso=null}
 })();
@@ -412,7 +498,7 @@ async function entrar(){
     else if(!ls.get("visto",0))openProfile(true);
     else if(naoVistas())openNov();
     updNov();
-    if(fa&&fa.auth.currentUser&&(fa.auth.currentUser.email||"").toLowerCase()==="janddersonjanddersonde@gmail.com"){const a=document.createElement("a");a.href="painel-shazam.html";a.textContent="Painel";a.style.cssText="position:fixed;left:12px;bottom:12px;z-index:30;background:#E5141B;color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none";document.body.appendChild(a)}
+    if(eAdm()){const a=document.createElement("button");a.textContent="Painel";a.style.cssText="position:fixed;left:12px;bottom:12px;z-index:30;background:#E5141B;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px";a.onclick=abreAdm;document.body.appendChild(a)}
   },600);
 }
 const somBtn=()=>{$("#bsom").textContent=mudo?"🔇":"🔊"};
