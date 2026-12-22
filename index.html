@@ -60,6 +60,11 @@ textarea.fld{padding:12px 14px;min-height:80px;resize:vertical}
 .sw.on{box-shadow:0 0 0 3px #15151A,0 0 0 5px #F2F4FA}
 .row{display:flex;align-items:center;background:#0A0A0D;border:1px solid #33333D;border-radius:14px;padding:0 16px;min-height:56px;width:100%;font-size:16px;font-weight:500;text-align:left}
 .cm{display:flex;gap:12px}
+.tabs2{display:flex;gap:4px;background:#15151A;border:1px solid #33333D;border-radius:999px;padding:4px;margin:4px 0 14px}
+.tabs2 button{flex:1;background:transparent;border:0;color:#B3B3BD;border-radius:999px;min-height:42px;font-size:15px;font-weight:700;font-family:inherit}
+.tabs2 button.on{background:#E5141B;color:#fff}
+.pcard{background:#15151A;border:1px solid #33333D;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;flex:none}
 #adm{position:fixed;inset:0;z-index:60;background:#0A0A0D;overflow:auto;padding:20px}
 #adm .w{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-bottom:60px}
 #adm .c{background:#15151A;border:1px solid #33333D;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -71,8 +76,8 @@ textarea.fld{padding:12px 14px;min-height:80px;resize:vertical}
 #adm .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #adm [hidden]{display:none!important}
 #adm .w2{display:flex;flex-direction:column;gap:14px}
-#adm .tabs{display:flex;gap:4px;background:#15151A;border:1px solid #33333D;border-radius:999px;padding:4px}
-#adm .tabs button{flex:1;background:transparent;color:#B3B3BD;border-radius:999px;min-height:40px;font-size:14px}
+#adm .tabs{overflow-x:auto;display:flex;gap:4px;background:#15151A;border:1px solid #33333D;border-radius:999px;padding:4px}
+#adm .tabs button{flex:1 0 auto;padding:0 14px;background:transparent;color:#B3B3BD;border-radius:999px;min-height:40px;font-size:14px}
 #adm .tabs button.on{background:#E5141B;color:#fff}
 #adm .lr{display:flex;align-items:center;gap:12px;background:#15151A;border:1px solid #33333D;border-radius:14px;padding:10px 12px}
 #adm .lr .ic2{width:44px;height:44px}
@@ -103,7 +108,8 @@ textarea.fld{padding:12px 14px;min-height:80px;resize:vertical}
 
 <main class="wrap" id="app" hidden>
 <div class="top"><div style="display:flex;gap:12px;align-items:center"><img data-logo src="" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #E5141B"><div><div class="h" style="font-size:24px" id="hname">Códigos</div><div class="muted small" id="count"></div></div></div><div style="display:flex;gap:8px"><button class="ibtn" id="bajuda" aria-label="Como usar" style="font-weight:700;font-size:20px">?</button><button class="ibtn" id="bnov" hidden aria-label="Novidades" style="font-size:20px;position:relative">🔔<span class="nb" id="nb" hidden></span></button><button class="ibtn" id="bsom" aria-label="Som">🔊</button><button class="ibtn" id="bset" aria-label="Configurações"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F4FA" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></div></div>
-<div id="vcod"><label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B3B3BD" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Pesquisar itens"></label>
+<div class="tabs2" id="tabs2"><button class="on" data-v="cod">Itens</button><button data-v="com">Comunidade</button><button data-v="ped">Pedidos</button></div><div id="vped" hidden></div>
+<div id="vcod"><div id="combar" style="display:none;gap:10px;margin:0 0 12px"><button class="btn" id="cenv" style="flex:1">Enviar meu item</button><button class="btn" id="cmeus" style="flex:none;width:auto;padding:0 18px;background:#33333D">Meus envios</button></div><label class="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B3B3BD" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Pesquisar itens"></label>
 <div id="grid"></div></div>
 </main>
 
@@ -119,7 +125,7 @@ const CFG={
   canal:"Shazam Studio",
   canalUrl:"https://youtube.com/@seucanal",     // link do seu canal (inscrição)
   discordUrl:"https://discord.gg/seuconvite",    // convite do seu Discord
-  ytKey:"AIzaSyCxKaHBJ7NoPIGtTVmR7y64e3HVRNV0cy0",    // cole entre as aspas a chave da API do YouTube (começa com AIza)
+  ytKey:"",    // cole entre as aspas a chave da API do YouTube (começa com AIza)
   planilhaId:"",   // código da sua planilha (a planilha precisa estar com acesso para quem tem o link)
   aviso:null,                                    // opcional: aviso que sobe uma vez, ex.: {titulo:"Bem-vindo!",texto:"Veja os tutoriais no canal."}
   tutorialUrl:"",                               // link do seu vídeo ensinando a usar o código (aparece na ajuda). Vazio = não aparece
@@ -240,11 +246,14 @@ function ava(p,sz){
 const iid=(o,i)=>((o.codigo||o.nome||"").replace(/[^a-z0-9]/gi,"").slice(0,40))||("i"+i);
 
 const off=o=>o.status&&norm(o.status)!=="disponivel";
+let abaV="cod";
 function renderGrid(){
   const q=norm($("#q").value);
-  const list=items.filter(o=>norm(o.nome||"").includes(q));
-  $("#count").textContent=`${items.length} itens · ${usados.length} já usado${usados.length==1?"":"s"}`;
+  const mine=items.filter(o=>(o.aba==="com")===(abaV==="com"));
+  const list=mine.filter(o=>norm(o.nome||"").includes(q));
+  $("#count").textContent=`${mine.length} itens · ${usados.length} já usado${usados.length==1?"":"s"}`;
   $("#grid").innerHTML=list.map(o=>`<button class="it" data-i="${o.id}" ${off(o)?'style="opacity:.45"':""}><div class="ic">${o.imagem?`<img src="${esc(o.imagem)}" alt="">`:"<i></i>"}${usados.includes(o.id)?'<span class="badge">✓</span>':""}</div><div>${esc(o.nome)}${off(o)?'<div class="small">Em breve</div>':""}</div></button>`).join("");
+  if(!mine.length)$("#grid").innerHTML='<div class="muted" style="grid-column:1/-1;text-align:center;padding:30px 0;line-height:1.6">'+(abaV==="com"?"Ainda não tem itens da comunidade.<br>Seja o primeiro a enviar!":"Nenhum item ainda.")+"</div>";
 }
 $("#q").oninput=renderGrid;
 $("#grid").onclick=e=>{const b=e.target.closest(".it");if(b)openItem(b.dataset.i)};
@@ -293,12 +302,12 @@ function openItem(id){
   const mt=temMeta(o),S=mt?ytFresco(o):null;
   const done=st.c&&st.d&&(!mt||(S&&metaOk(o,S)));
   const metaHtml=!mt?"":`<div style="background:#0A0A0D;border:1px solid #33333D;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="font-weight:500">Meta do vídeo: ajude a liberar!</div>${S?(S.erro?'<div class="muted small">Não foi possível ver a meta agora.</div>':(+o.metaLikes>0?barra("Curtidas no vídeo",S.likes,+o.metaLikes):"")+(+o.metaCom>0?barra("Comentários no vídeo",S.com,+o.metaCom):"")):'<div class="muted small">Verificando o vídeo…</div>'}<div class="muted small" style="line-height:1.4">Curta e comente no vídeo acima. O número atualiza a cada poucos minutos.</div></div>`;
-  if(done&&!usados.includes(id)){usados.push(id);ls.set("usados",usados);renderGrid()}
+  if(done&&!usados.includes(id)){usados.push(id);ls.set("usados",usados);renderGrid();marcaDesbloq()}
   const step=(k,txt,url)=>`<a class="go ${st[k]?"ok":""}" href="${esc(url)}" target="_blank" rel="noopener" data-k="${k}"><span class="dot">${st[k]?"✓":""}</span><span style="flex:1;font-weight:500">${txt}</span><span style="color:${st[k]?"#E8ECF4":"#FF5C5C"};font-weight:700;font-size:14px">${st[k]?"Feito":"Abrir ›"}</span></a>`;
-  open(`<div style="display:flex;gap:16px;align-items:center"><div class="ic" style="width:64px;height:64px;box-shadow:0 0 0 4px #15151A,0 0 0 6px #E5141B">${o.imagem?`<img src="${esc(o.imagem)}" alt="">`:"<i style='width:28px;height:28px'></i>"}</div><div><div class="h" style="font-size:24px">${esc(o.nome)}</div><div class="muted" style="line-height:1.4;margin-top:4px">${esc(o.descricao)}</div></div></div>
+  open(`<div style="display:flex;gap:16px;align-items:center"><div class="ic" style="width:64px;height:64px;box-shadow:0 0 0 4px #15151A,0 0 0 6px #E5141B">${o.imagem?`<img src="${esc(o.imagem)}" alt="">`:"<i style='width:28px;height:28px'></i>"}</div><div><div class="h" style="font-size:24px">${esc(o.nome)}</div><div class="muted" style="line-height:1.4;margin-top:4px">${esc(o.descricao)}</div>${o.aba==="com"&&o.canal?`<div class="small" style="margin-top:6px">Criado por ${o.canalUrl?`<a href="${esc(o.canalUrl)}" target="_blank" rel="noopener" style="color:#FF5C5C;font-weight:700">${esc(o.canal)}</a>`:`<b>${esc(o.canal)}</b>`}</div>`:""}</div></div>
   ${o.tutorial?`<a class="tut" href="${esc(o.tutorial)}" target="_blank" rel="noopener"><div class="play">▶</div><div><div class="h" style="font-size:17px">Tutorial deste item</div><div class="muted" style="font-size:14px">Assistir no YouTube</div></div></a>`:""}
   ${done?`<div style="color:#E8ECF4;font-weight:500;text-align:center">Passos concluídos. Código liberado!</div>${o.codigo?`<div class="code">${esc(o.codigo)}</div><button class="btn" id="cp">Copiar código</button>`:`<div class="muted" style="text-align:center">O código deste item ainda não está disponível.</div>`}<div class="small" style="text-align:center">Salvo neste aparelho. Esse código já foi usado por você.</div>`
-  :`<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h" style="font-size:18px">Libere o código</div><div class="muted small">${(st.c?1:0)+(st.d?1:0)} de 2 passos</div></div>${step("c","Inscrever-se no canal",CFG.canalUrl)}${step("d","Entrar no Discord",CFG.discordUrl)}${metaHtml}<div class="muted small" style="line-height:1.4">🔒 O código aparece aqui sozinho quando ${mt?"os passos e a meta do vídeo estiverem feitos":"os 2 passos estiverem feitos"}.</div>`}
+  :`<div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h" style="font-size:18px">Libere o código</div><div class="muted small">${(st.c?1:0)+(st.d?1:0)} de 2 passos</div></div>${o.aba==="com"&&o.canalUrl?step("c","Inscrever-se no canal de "+esc(o.canal||"quem criou"),o.canalUrl):step("c","Inscrever-se no canal",CFG.canalUrl)}${step("d","Entrar no Discord",CFG.discordUrl)}${metaHtml}<div class="muted small" style="line-height:1.4">🔒 O código aparece aqui sozinho quando ${mt?"os passos e a meta do vídeo estiverem feitos":"os 2 passos estiverem feitos"}.</div>`}
   <div id="soc"></div>`);
   document.querySelectorAll("[data-k]").forEach(a=>a.onclick=()=>{passos[id]={...passos[id],[a.dataset.k]:true};ls.set("passos",passos);setTimeout(()=>openItem(id),600)});
   const cp=$("#cp");if(cp)cp.onclick=()=>{navigator.clipboard.writeText(o.codigo).then(()=>{cp.textContent="Copiado!"},()=>{cp.textContent="Selecione e copie o código acima"})};
@@ -401,13 +410,14 @@ $("#tsair").onclick=fimGuia;
 $("#p").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)iniciaGuia(b.dataset.g)});
 
 /* ---------- Novidades ---------- */
+let pnov=[],pSeen=0;
 function novHtml(){
-  let lista=novs.map(o=>({tipo:o.tipo,data:o.data,titulo:o.titulo,texto:o.texto,item:""}));
+  let lista=[...pnov,...novs].map(o=>({tipo:o.tipo,data:o.data,titulo:o.titulo,texto:o.texto,item:""}));
   if(!lista.length)lista=items.filter(o=>o.nome&&!off(o)).slice(-6).reverse().map(o=>({tipo:"Novo código",data:"",titulo:o.nome,texto:o.descricao,item:o.id}));
   return lista.length?`<div style="display:flex;flex-direction:column;gap:12px;padding:20px 0 60px">${lista.map(n=>`<div ${n.item?`data-i="${esc(n.item)}" style="cursor:pointer;`:'style="'}background:#15151A;border:1px solid #33333D;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span style="background:#E5141B;color:#fff;border-radius:12px;padding:3px 10px;font-size:12px;font-weight:700;text-transform:uppercase">${esc(n.tipo||"Novidade")}</span><span class="small">${esc(n.data)}</span></div>${n.titulo?`<div class="h" style="font-size:19px">${esc(n.titulo)}</div>`:""}${n.texto?`<div class="muted" style="line-height:1.5">${esc(n.texto)}</div>`:""}</div>`).join("")}</div>`:'<div class="muted" style="text-align:center;padding:40px 0">Nenhuma novidade por enquanto.</div>';
 }
-const naoVistas=()=>Math.max(0,novs.length-ls.get("novcount",0));
-function updNov(){$("#bnov").hidden=!novs.length;const n=naoVistas();$("#nb").hidden=!n;$("#nb").textContent=n>9?"9+":n}
+const naoVistas=()=>Math.max(0,novs.length-ls.get("novcount",0))+Math.max(0,pnov.length-pSeen);
+function updNov(){$("#bnov").hidden=!(novs.length||pnov.length);const n=naoVistas();$("#nb").hidden=!n;$("#nb").textContent=n>9?"9+":n}
 const PASSOS=["Libere o código do item que você quer, fazendo os 2 passos, e copie.","Entre no seu mapa na Craftland.","Abra a loja de itens do mapa e cole o código lá.","Baixe o item e pronto, é só usar."];
 function openAjuda(){
   open(`${aviso?`<div style="background:#15151A;border:1px solid #33333D;border-left:4px solid #E5141B;border-radius:14px;padding:14px 16px">${aviso.titulo?`<div class="h" style="font-size:18px">${esc(aviso.titulo)}</div>`:""}${aviso.texto?`<div style="line-height:1.5;margin-top:4px;color:#E4E4EA">${esc(aviso.texto)}</div>`:""}</div>`:""}<div class="h" style="font-size:24px;text-align:center">Como usar o código</div>
@@ -417,7 +427,7 @@ function openAjuda(){
 }
 const mostraAviso=()=>{if(aviso)ls.set("avisoVisto",aviso.key);openAjuda()};
 $("#bajuda").onclick=openAjuda;
-const openNov=()=>{open(`<div class="h" style="font-size:24px;text-align:center">Novidades</div>`+novHtml());ls.set("novcount",novs.length);updNov()};
+const openNov=()=>{open(`<div class="h" style="font-size:24px;text-align:center">Novidades</div>`+novHtml());ls.set("novcount",novs.length);pSeen=pnov.length;ls.set("pedSeen",Date.now());updNov()};
 $("#p").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)openItem(b.dataset.i)});
 $("#bnov").onclick=openNov;
 
@@ -430,7 +440,7 @@ const aperm=()=>asay("Sem permissão. Entre de novo pelo painel-shazam.html.");
 const ACOR=["#534AB7","#0F6E56","#993C1D","#185FA5","#993556","#854F0B"];
 function admLista(){const q=norm($("#abusca")?$("#abusca").value:"");const L=items.filter(o=>!q||norm(o.nome||"").includes(q));$("#acnt").textContent=items.length+" itens";
  $("#alist").innerHTML=L.map(o=>{const off=o.status&&norm(o.status)!=="disponivel";const cor=ACOR[(o.nome||"?").charCodeAt(0)%ACOR.length];
-  return `<div class="lr">${o.imagem?`<img class="ic2" src="${esc(o.imagem)}" alt="">`:`<div class="ic2" style="background:${cor};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:0">${esc((o.nome||"?")[0].toUpperCase())}</div>`}<div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(o.nome)}</div><span class="chip ${off?"am":"vd"}">${off?"Em breve":"Disponível"}</span></div><button class="ib" data-e="${esc(o.id)}" aria-label="Editar">✏️</button><button class="ib" data-d="${esc(o.id)}" aria-label="Excluir">🗑️</button></div>`}).join("")||"Nenhum item encontrado."}
+  return `<div class="lr">${o.imagem?`<img class="ic2" src="${esc(o.imagem)}" alt="">`:`<div class="ic2" style="background:${cor};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:0">${esc((o.nome||"?")[0].toUpperCase())}</div>`}<div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(o.nome)}</div><span class="chip ${off?"am":"vd"}">${off?"Em breve":"Disponível"}</span>${o.aba==="com"?'<span class="chip" style="background:rgba(83,74,183,.25);color:#AFA9EC;margin-left:6px">Comunidade</span>':""}</div><button class="ib" data-e="${esc(o.id)}" aria-label="Editar">✏️</button><button class="ib" data-d="${esc(o.id)}" aria-label="Excluir">🗑️</button></div>`}).join("")||"Nenhum item encontrado."}
 function admNov(){$("#nlist").innerHTML=novs.map((n,i)=>`<div class="r"><span style="min-width:0">${esc(n.titulo||n.texto)}<br><span style="color:#B3B3BD;font-size:13px">${esc(n.tipo)} · ${esc(n.data)}</span></span><button class="g" data-n="${i}">Excluir</button></div>`).join("")||"Nenhuma novidade ainda."}
 async function recarrega(){const q=await fb.getDocs(fb.query(fb.collection(db,"itens"),fb.orderBy("ordem")));items=q.docs.map(d=>({...d.data(),id:d.id}));renderGrid();admLista()}
 const saveNov=async()=>{await fb.setDoc(fb.doc(db,"config","novidades"),{lista:novs});updNov();admNov()};
@@ -439,7 +449,7 @@ function abreAdm(){
   let el=$("#adm");if(!el){el=document.createElement("div");el.id="adm";document.body.appendChild(el)}
   el.hidden=false;
   el.innerHTML=`<div class="w"><div class="r"><span class="t" style="font-size:24px">Painel</span><button class="g" id="afecha" style="border-radius:999px">✕ Fechar</button></div><div id="amsg" style="color:#FF8A8A;font-size:14px"></div>
-  <div class="tabs"><button class="on" data-tab="itens">Itens</button><button data-tab="nov">Novidades</button><button data-tab="links">Links</button></div>
+  <div class="tabs"><button class="on" data-tab="itens">Itens</button><button data-tab="pend" id="tpend">Pendentes</button><button data-tab="nov">Novidades</button><button data-tab="ped">Pedidos</button><button data-tab="links">Links</button></div>
   <div class="w2" data-tab="itens"><div class="r" style="gap:10px"><button id="anew" style="flex:1">+ Novo item</button><label class="b g" style="flex:none">Importar CSV<input type="file" id="acsv" accept=".csv,text/csv" hidden></label></div>
    <div class="c" id="formbox" hidden><span class="t" id="ft">Novo item</span>
     <div class="r" style="justify-content:flex-start;gap:14px"><img class="ic2" id="pv" alt=""><label class="b g">Escolher ícone<input type="file" id="af" accept="image/*" hidden></label></div>
@@ -447,9 +457,20 @@ function abreAdm(){
     <button id="asv">Salvar item</button><button class="g" id="acx">Cancelar</button></div>
    <input id="abusca" placeholder="Buscar item…"><div id="acnt" style="color:#B3B3BD;font-size:13px"></div><div id="alist" style="display:flex;flex-direction:column;gap:8px"></div></div>
   <div class="w2" data-tab="nov" hidden><div class="c"><span class="t">Nova novidade</span><label>Tipo</label><select id="nt"><option>Novidade</option><option>Novo código</option><option>Atualização</option><option>Aviso</option></select><label>Título</label><input id="ntt"><label>Texto</label><textarea id="ntx" rows="3"></textarea><button id="npub">Publicar novidade</button></div><div id="nlist" style="display:flex;flex-direction:column;gap:10px"></div></div>
+  <div class="w2" data-tab="pend" hidden><div id="apend" style="display:flex;flex-direction:column;gap:12px">Carregando…</div></div>
+  <div class="w2" data-tab="ped" hidden><div id="aped" style="display:flex;flex-direction:column;gap:12px">Carregando…</div></div>
   <div class="w2" data-tab="links" hidden><div class="c"><span class="t">Links das etapas</span><label>Link do canal do YouTube</label><input id="yt"><label>Link de convite do Discord</label><input id="dc"><label>Chave da API do YouTube (para as metas)</label><input id="ytk"><button id="lsv">Salvar links</button></div><button class="g" id="asair">Sair deste aparelho</button></div></div>`;
-  el.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));el.querySelectorAll(".w2").forEach(x=>x.hidden=x.dataset.tab!==b.dataset.tab)});
+  el.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{el.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));el.querySelectorAll(".w2").forEach(x=>x.hidden=x.dataset.tab!==b.dataset.tab);if(b.dataset.tab==="ped")admPedLoad();if(b.dataset.tab==="pend")admPendLoad()});
   $("#abusca").oninput=admLista;
+  admPendLoad();
+  $("#apend").onclick=async e=>{const b=e.target.closest("button");if(!b)return;b.disabled=true;try{if(b.dataset.ap)await aprova(b.dataset.ap);if(b.dataset.rc)await recusa(b.dataset.rc)}catch(err){aperm()}b.disabled=false};
+  $("#aped").onchange=async e=>{const t=e.target;if(!t.dataset.st)return;try{await fb.updateDoc(fb.doc(db,"pedidos",t.dataset.st),{status:t.value,st:Date.now()});const p=peds.find(x=>x.id===t.dataset.st);if(p){p.status=t.value;p.st=Date.now()}asay("Status atualizado.")}catch(err){aperm()}};
+  $("#aped").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+   try{
+    if(b.dataset.ar){const tx=prompt("Sua resposta:");if(!tx||!tx.trim())return;const id=b.dataset.ar;const d={pedido:id,uid,nome:"Shazam",texto:tx.trim().slice(0,500),admin:true,t:Date.now()};const r=await fb.addDoc(fb.collection(db,"respostas"),d);resps.push({...d,id:r.id});await fb.updateDoc(fb.doc(db,"pedidos",id),{rt:Date.now()});admPed();asay("Resposta enviada.")}
+    if(b.dataset.dr&&confirm("Apagar esta resposta?")){await fb.deleteDoc(fb.doc(db,"respostas",b.dataset.dr));resps=resps.filter(r=>r.id!==b.dataset.dr);admPed()}
+    if(b.dataset.dp&&confirm("Apagar este pedido e as respostas dele?")){const id=b.dataset.dp,w=fb.writeBatch(db);resps.filter(r=>r.pedido===id).forEach(r=>w.delete(fb.doc(db,"respostas",r.id)));w.delete(fb.doc(db,"pedidos",id));await w.commit();peds=peds.filter(p=>p.id!==id);resps=resps.filter(r=>r.pedido!==id);admPed()}
+   }catch(err){aperm()}};
   $("#yt").value=CFG.canalUrl||"";$("#dc").value=CFG.discordUrl||"";$("#ytk").value=CFG.ytKey||"";
   admLista();admNov();
   $("#afecha").onclick=()=>{el.hidden=true};
@@ -474,6 +495,109 @@ function abreAdm(){
     if(n)await b.commit();await recarrega();asay(n+" item(ns) importado(s).")}catch(err){aperm()}e.target.value=""};
 }
 
+/* ---------- Pedidos ---------- */
+let peds=[],resps=[],plikes=[],pedCarregado=false;
+function agoP(t){if(!t)return"agora";const m=Math.floor((Date.now()-t)/6e4);if(m<1)return"agora";if(m<60)return"há "+m+" min";const h=Math.floor(m/60);if(h<24)return"há "+h+(h==1?" hora":" horas");const d=Math.floor(h/24);if(d<7)return d==1?"ontem":"há "+d+" dias";if(d<30){const w=Math.floor(d/7);return"há "+w+(w==1?" semana":" semanas")}return new Date(t).toLocaleDateString("pt-BR")}
+async function marcaDesbloq(){try{if(db&&uid&&usados.length&&ls.get("desbloq","")!==uid){await fb.setDoc(fb.doc(db,"desbloqueios",uid),{t:Date.now()});ls.set("desbloq",uid)}}catch(e){}}
+async function carregaPed(){
+  const g=async(n,l,o)=>(await fb.getDocs(o?fb.query(fb.collection(db,n),o,fb.limit(l)):fb.query(fb.collection(db,n),fb.limit(l)))).docs.map(d=>({...d.data(),id:d.id}));
+  [peds,resps,plikes]=await Promise.all([g("pedidos",100,fb.orderBy("t","desc")),g("respostas",500),g("pedidoLikes",1000)]);
+}
+const STP={recebido:["Recebido","#B3B3BD","rgba(179,179,189,.15)"],andamento:["Em andamento","#FAC775","rgba(239,159,39,.18)"],feito:["Feito","#97C459","rgba(99,153,34,.18)"]};
+function drawPed(){
+  const el=$("#vped");if(!el)return;
+  const rasc=$("#pt")?$("#pt").value:"";const cont={},meus=new Set();
+  plikes.forEach(l=>{cont[l.pedido]=(cont[l.pedido]||0)+1;if(l.uid===uid)meus.add(l.pedido)});
+  const lista=peds.slice().sort((a,b)=>(cont[b.id]||0)-(cont[a.id]||0)||(b.t||0)-(a.t||0));
+  const pode=perfil||eAdm();
+  el.innerHTML=`<div class="pcard">${!usados.length?`<div class="muted" style="line-height:1.5">Para fazer um pedido, primeiro pegue o código de um item do site. Dê uma olhada em tudo!</div><button class="btn" id="pgo">Ver os itens</button>`:perfil?`<div class="cm" style="align-items:flex-start">${ava(perfil,36)}<textarea class="cin" id="pt" rows="3" maxlength="500" placeholder="O que você quer que eu faça?" style="border-radius:14px;max-height:none"></textarea></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="small" id="pc">0/500</span><button class="csend" id="pe" style="width:auto;border-radius:999px;padding:0 22px;font-weight:700">Enviar pedido</button></div>`:`<div class="muted" style="line-height:1.5">Crie seu perfil para fazer um pedido.</div><button class="btn" id="pperf">Criar perfil</button>`}</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;padding-bottom:40px">${lista.map(p=>{
+    const s=STP[p.status]||STP.recebido,rs=resps.filter(r=>r.pedido===p.id).sort((a,b)=>(a.t||0)-(b.t||0));
+    return `<div class="pcard"><div style="display:flex;align-items:center;gap:10px">${ava({nome:p.nome,cor:p.cor,foto:p.foto},36)}<div style="flex:1;min-width:0"><b>@${esc(p.nome)}</b> <span class="small">· ${agoP(p.t)}</span></div><span class="st" style="color:${s[1]};background:${s[2]}">${s[0]}</span></div>
+    <div style="font-size:15px;line-height:1.5;word-break:break-word">${esc(p.texto)}</div>
+    ${rs.map(r=>`<div style="background:#0A0A0D;${r.admin?"border-left:3px solid #E5141B;":""}border-radius:10px;padding:10px 12px"><div class="small"><b style="color:${r.admin?"#FF5C5C":"#F2F4FA"}">${r.admin?"Shazam":"@"+esc(r.nome)}</b> · ${agoP(r.t)}</div><div style="line-height:1.45;word-break:break-word;margin-top:2px">${esc(r.texto)}</div></div>`).join("")}
+    <div style="display:flex;gap:18px"><button class="rp" data-pl="${esc(p.id)}" style="color:${meus.has(p.id)?"#FF5C5C":"#B3B3BD"}">👍 Eu também quero · ${cont[p.id]||0}</button>${pode?`<button class="rp" data-pr="${esc(p.id)}">Responder</button>`:""}</div></div>`}).join("")||'<div class="muted" style="text-align:center;padding:26px 0;line-height:1.6">Nenhum pedido ainda.<br>Seja o primeiro a pedir!</div>'}</div>`;
+  const ta=$("#pt");if(ta){ta.value=rasc;ta.oninput=()=>{$("#pc").textContent=ta.value.length+"/500"}}
+  const pp=$("#pperf");if(pp)pp.onclick=()=>openProfile(true);
+  const pg=$("#pgo");if(pg)pg.onclick=()=>document.querySelector('#tabs2 [data-v="cod"]').click();
+  const pe=$("#pe");if(pe)pe.onclick=async()=>{const t=ta.value.trim();if(!t)return;
+    if(Date.now()-ls.get("ultimoPed",0)<120000){alert("Espere um pouco para fazer outro pedido.");return}
+    pe.disabled=true;
+    try{const d={uid,nome:perfil.nome,cor:perfil.cor,texto:t.slice(0,500),status:"recebido",t:Date.now()};if(perfil.foto)d.foto=perfil.foto;const r=await fb.addDoc(fb.collection(db,"pedidos"),d);peds.unshift({...d,id:r.id});ls.set("ultimoPed",Date.now());drawPed()}catch(e){pe.disabled=false;alert("Não foi possível enviar agora.")}};
+  el.querySelectorAll("[data-pl]").forEach(b=>b.onclick=async()=>{const id=b.dataset.pl,lid=id+"_"+uid;
+    try{if(meus.has(id)){await fb.deleteDoc(fb.doc(db,"pedidoLikes",lid));plikes=plikes.filter(l=>!(l.pedido===id&&l.uid===uid))}else{await fb.setDoc(fb.doc(db,"pedidoLikes",lid),{pedido:id,uid});plikes.push({pedido:id,uid,id:lid})}drawPed()}catch(e){}});
+  el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>respondePed(b.dataset.pr));
+}
+function respondePed(id){
+  const p=peds.find(x=>x.id===id);if(!p)return;
+  open(`<div class="h" style="font-size:22px;text-align:center">Responder a @${esc(p.nome)}</div><textarea class="fld" id="rt" rows="4" maxlength="500" placeholder="Escreva sua resposta…"></textarea><button class="btn" id="rs">Enviar resposta</button>`);
+  $("#rs").onclick=async()=>{const t=$("#rt").value.trim();if(!t)return;const adm=eAdm();
+    try{const d={pedido:id,uid,nome:adm?"Shazam":perfil.nome,texto:t.slice(0,500),admin:adm,t:Date.now()};if(!adm){d.cor=perfil.cor}const r=await fb.addDoc(fb.collection(db,"respostas"),d);resps.push({...d,id:r.id});if(adm)await fb.updateDoc(fb.doc(db,"pedidos",id),{rt:Date.now()});close();drawPed()}catch(e){alert("Não foi possível enviar agora.")}};
+}
+document.querySelectorAll("#tabs2 button").forEach(b=>b.onclick=async()=>{
+  const v=b.dataset.v;document.querySelectorAll("#tabs2 button").forEach(x=>x.classList.toggle("on",x===b));
+  $("#vcod").hidden=v==="ped";$("#vped").hidden=v!=="ped";if(v!=="ped"){abaV=v;$("#combar").style.display=v==="com"?"flex":"none";renderGrid()}
+  if(v==="ped"){if(!pedCarregado){$("#vped").innerHTML='<div class="muted" style="padding:30px;text-align:center">Carregando…</div>';try{await carregaPed();pedCarregado=true}catch(e){$("#vped").innerHTML='<div class="muted" style="padding:30px;text-align:center">Não foi possível carregar os pedidos agora.</div>';return}}drawPed()}
+});
+/* painel: pedidos */
+async function admPedLoad(){try{await carregaPed();pedCarregado=true;admPed()}catch(e){aperm()}}
+function admPed(){const L=$("#aped");if(!L)return;
+  L.innerHTML=peds.map(p=>{const rs=resps.filter(r=>r.pedido===p.id).sort((a,b)=>(a.t||0)-(b.t||0));
+    return `<div class="c"><div class="r"><b>@${esc(p.nome)}</b><span style="color:#B3B3BD;font-size:13px">${agoP(p.t)}</span></div><div style="line-height:1.45;word-break:break-word">${esc(p.texto)}</div>
+    <select data-st="${esc(p.id)}">${["recebido","andamento","feito"].map(k=>`<option value="${k}" ${p.status===k?"selected":""}>${STP[k][0]}</option>`).join("")}</select>
+    ${rs.map(r=>`<div class="r" style="background:#0A0A0D;border-radius:10px;padding:8px 10px"><span style="min-width:0;font-size:14px;word-break:break-word"><b>${r.admin?"Shazam":"@"+esc(r.nome)}:</b> ${esc(r.texto)}</span><button class="ib" data-dr="${esc(r.id)}" aria-label="Apagar resposta">🗑️</button></div>`).join("")}
+    <div class="r"><button data-ar="${esc(p.id)}" style="flex:1">Responder</button><button class="g" data-dp="${esc(p.id)}">Apagar pedido</button></div></div>`}).join("")||"Nenhum pedido ainda."}
+/* ---------- Comunidade ---------- */
+const seg=u=>{u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""};
+let cimg="",envs=[];
+async function enviarItem(){
+  if(!db)return;
+  if(!usados.length){open(`<div class="h" style="font-size:22px;text-align:center">Pegue um código primeiro</div><div class="muted" style="text-align:center;line-height:1.5;padding-bottom:30px">Para enviar um item, primeiro pegue o código de um item do site. Dê uma olhada em tudo!</div>`);return}
+  let prox=0;try{const l=await fb.getDoc(fb.doc(db,"limites",uid));if(l.exists())prox=l.data().proximo.toMillis()}catch(e){}
+  if(prox>Date.now()){const h=Math.ceil((prox-Date.now())/36e5);open(`<div class="h" style="font-size:22px;text-align:center">Aguarde um pouco</div><div class="muted" style="text-align:center;line-height:1.5;padding-bottom:30px">Você poderá enviar outro item daqui a cerca de ${h} hora${h==1?"":"s"}.</div>`);return}
+  cimg="";
+  open(`<div class="h" style="font-size:24px;text-align:center">Enviar meu item</div>
+  <div class="muted small" style="text-align:center;line-height:1.4">Seu item é revisado antes de aparecer. Você pode enviar 1 item a cada 24 horas.</div>
+  <div style="display:flex;gap:14px;align-items:center;justify-content:center"><div class="ic" id="cimg" style="width:84px;height:84px"><i></i></div><label class="pill pb" style="cursor:pointer;padding:12px 16px">Escolher ícone<input type="file" id="cf" accept="image/*" hidden></label></div>
+  <div><label class="lab" for="ccn">Nome do seu canal</label><input class="fld" id="ccn" maxlength="40"></div>
+  <div><label class="lab" for="ccu">Link do seu canal (opcional)</label><input class="fld" id="ccu" placeholder="https://youtube.com/@..."></div>
+  <div><label class="lab" for="cin">Nome do item</label><input class="fld" id="cin" maxlength="40"></div>
+  <div><label class="lab" for="ccd">Código do item</label><input class="fld" id="ccd" maxlength="200"></div>
+  <div><label class="lab" for="cvd">Link do vídeo tutorial (opcional)</label><input class="fld" id="cvd" placeholder="https://youtube.com/watch?v=..."></div>
+  <div><label class="lab" for="cds">Descrição</label><textarea class="fld" id="cds" rows="3" maxlength="300"></textarea></div>
+  <div class="small" id="cerr" style="color:#FF8A8A"></div><button class="btn" id="cok">Enviar para revisão</button><div style="height:30px"></div>`);
+  $("#cf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.fillStyle="#15151A";x.fillRect(0,0,160,160);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);cimg=c.toDataURL("image/jpeg",.8);$("#cimg").innerHTML=`<img src="${cimg}" alt="">`};im.src=URL.createObjectURL(f)};
+  $("#cok").onclick=async()=>{
+    const d={uid,status:"pendente",t:Date.now(),canal:$("#ccn").value.trim(),canalUrl:seg($("#ccu").value),nome:$("#cin").value.trim(),codigo:$("#ccd").value.trim(),tutorial:seg($("#cvd").value),descricao:$("#cds").value.trim(),imagem:cimg};
+    if(!d.canal||!d.nome||!d.codigo||!d.imagem){$("#cerr").textContent="Preencha o canal, o nome, o código e escolha o ícone.";return}
+    $("#cok").disabled=true;
+    try{const b=fb.writeBatch(db);b.set(fb.doc(db,"limites",uid),{proximo:fb.Timestamp.fromMillis(Date.now()+864e5+6e4)});b.set(fb.doc(fb.collection(db,"envios")),d);await b.commit();
+      open(`<div class="h" style="font-size:24px;text-align:center">Enviado!</div><div class="muted" style="text-align:center;line-height:1.5;padding-bottom:30px">Seu item está em análise. Acompanhe em <b>Meus envios</b>.</div>`)}
+    catch(e){$("#cok").disabled=false;$("#cerr").textContent="Não foi possível enviar agora. Tente de novo mais tarde."}
+  };
+}
+async function meusEnvios(){
+  if(!db)return;
+  open('<div class="h" style="font-size:24px;text-align:center">Meus envios</div><div class="muted" style="text-align:center;padding:20px">Carregando…</div>');
+  try{const q=await fb.getDocs(fb.query(fb.collection(db,"envios"),fb.where("uid","==",uid)));
+    const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.t||0)-(a.t||0));
+    const SE={pendente:["Em análise","#FAC775","rgba(239,159,39,.18)"],aprovado:["Aprovado","#97C459","rgba(99,153,34,.18)"],recusado:["Recusado","#F09595","rgba(226,75,74,.18)"]};
+    open(`<div class="h" style="font-size:24px;text-align:center">Meus envios</div><div style="display:flex;flex-direction:column;gap:10px;padding-bottom:30px">${L.map(e=>{const s=SE[e.status]||SE.pendente;return `<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(e.nome)}</b><span class="st" style="color:${s[1]};background:${s[2]}">${s[0]}</span></div>${e.status==="recusado"?`<div style="line-height:1.4;font-size:14px;color:#E4E4EA">Motivo: ${esc(e.motivo||"não informado")}</div>`:""}<div class="small">${agoP(e.t)}</div></div>`}).join("")||'<div class="muted" style="text-align:center;padding:20px">Você ainda não enviou nenhum item.</div>'}</div>`)
+  }catch(e){open('<div class="h" style="font-size:22px;text-align:center">Meus envios</div><div class="muted" style="text-align:center;padding:20px">Não foi possível carregar agora.</div>')}
+}
+$("#cenv").onclick=enviarItem;$("#cmeus").onclick=meusEnvios;
+/* painel: pendentes */
+async function admPendLoad(){try{const q=await fb.getDocs(fb.query(fb.collection(db,"envios"),fb.where("status","==","pendente"),fb.limit(50)));envs=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.t||0)-(b.t||0));admPend()}catch(e){aperm()}}
+function admPend(){const L=$("#apend");if(!L)return;const tb=$("#tpend");if(tb)tb.textContent="Pendentes"+(envs.length?" ("+envs.length+")":"");
+  L.innerHTML=envs.map(e=>`<div class="c"><div class="r" style="justify-content:flex-start;gap:14px">${e.imagem?`<img class="ic2" style="width:72px;height:72px" src="${esc(e.imagem)}" alt="">`:'<div class="ic2" style="width:72px;height:72px"></div>'}<div style="min-width:0"><div style="font-weight:700;font-size:18px">${esc(e.nome)}</div><div style="color:#B3B3BD;font-size:13px">${agoP(e.t)}</div></div></div>
+   <div style="font-size:14px;line-height:1.5;word-break:break-word"><b>Canal:</b> ${seg(e.canalUrl)?`<a href="${esc(seg(e.canalUrl))}" target="_blank" rel="noopener" style="color:#FF5C5C">${esc(e.canal)}</a>`:esc(e.canal)}<br><b>Código:</b> ${esc(e.codigo)}<br>${seg(e.tutorial)?`<b>Vídeo:</b> <a href="${esc(seg(e.tutorial))}" target="_blank" rel="noopener" style="color:#FF5C5C">abrir</a><br>`:""}<b>Descrição:</b> ${esc(e.descricao)||"—"}</div>
+   <div class="r"><button data-ap="${esc(e.id)}" style="flex:1">Aprovar</button><button class="g" data-rc="${esc(e.id)}" style="flex:1">Recusar</button></div></div>`).join("")||"Nenhum item pendente."}
+async function aprova(id){const e=envs.find(x=>x.id===id);if(!e)return;
+  const it={nome:e.nome,descricao:e.descricao||"",codigo:e.codigo,tutorial:seg(e.tutorial),imagem:(e.imagem||"").startsWith("data:image/")?e.imagem:"",status:"disponivel",ordem:Date.now(),aba:"com",canal:e.canal,canalUrl:seg(e.canalUrl),envioId:id};
+  const b=fb.writeBatch(db);b.set(fb.doc(fb.collection(db,"itens")),it);b.update(fb.doc(db,"envios",id),{status:"aprovado",dt:Date.now()});await b.commit();
+  envs=envs.filter(x=>x.id!==id);await recarrega();admPend();asay("Item aprovado e publicado na Comunidade.")}
+async function recusa(id){const m=prompt("Motivo da recusa (a pessoa vai ver):");if(m===null)return;
+  await fb.updateDoc(fb.doc(db,"envios",id),{status:"recusado",motivo:(m||"").slice(0,300),dt:Date.now()});envs=envs.filter(x=>x.id!==id);admPend();asay("Item recusado.")}
 /* ---------- Início ---------- */
 let erroPlan="",novs=[],aviso=null;
 const dados=(async()=>{
@@ -481,6 +605,10 @@ const dados=(async()=>{
   try{const q=await fb.getDocs(fb.query(fb.collection(db,"itens"),fb.orderBy("ordem")));items=q.docs.map(d=>({...d.data(),id:d.id}))}catch(e){items=[];erroPlan=e.message||String(e)}
   try{const c=await fb.getDoc(fb.doc(db,"config","links"));if(c.exists()){const d=c.data();if(d.canalUrl)CFG.canalUrl=d.canalUrl;if(d.discordUrl)CFG.discordUrl=d.discordUrl;if(d.ytKey)CFG.ytKey=d.ytKey}}catch(e){}
   try{const nv=await fb.getDoc(fb.doc(db,"config","novidades"));novs=nv.exists()?(nv.data().lista||[]):[]}catch(e){novs=[]}
+  try{const q=await fb.getDocs(fb.query(fb.collection(db,"envios"),fb.where("uid","==",uid)));const vi=ls.get("pedSeen",0);q.docs.forEach(d=>{const e=d.data();if(e.dt>vi)pnov.push({tipo:"Comunidade",data:agoP(e.dt),titulo:e.status==="aprovado"?"Seu item foi aprovado!":"Seu item foi recusado",texto:e.status==="aprovado"?e.nome:(e.nome+" · Motivo: "+(e.motivo||"não informado"))})})}catch(e){}
+  marcaDesbloq();
+  try{const q=await fb.getDocs(fb.query(fb.collection(db,"pedidos"),fb.where("uid","==",uid)));const vi=ls.get("pedSeen",0),NM={andamento:"Em andamento",feito:"Feito",recebido:"Recebido"};
+   q.docs.forEach(d=>{const p=d.data();if(p.rt>vi)pnov.push({tipo:"Pedido",data:agoP(p.rt),titulo:"O Shazam respondeu seu pedido",texto:(p.texto||"").slice(0,80)});if(p.st>vi)pnov.push({tipo:"Pedido",data:agoP(p.st),titulo:"Seu pedido está: "+(NM[p.status]||""),texto:(p.texto||"").slice(0,80)})})}catch(e){}
   try{aviso=await loadAviso()}catch(e){aviso=null}
 })();
 async function entrar(){
